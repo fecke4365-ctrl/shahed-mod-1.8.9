@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "shahed",
+    "name": "Shahed BedWars",
+    "description": "Server-side Shahed drone attacks when a bed is broken.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["fecke4365-ctrl"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
