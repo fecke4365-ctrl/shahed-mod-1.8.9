@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "shahed",
+  "version": "${version}",
+  "name": "Shahed BedWars Fabric",
+  "description": "Server-side Shahed drone attacks for Minecraft 1.21.11.",
+  "authors": ["fecke4365-ctrl"],
+  "license": "CC0-1.0",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["com.shahed.fabric.ShahedFabricMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
