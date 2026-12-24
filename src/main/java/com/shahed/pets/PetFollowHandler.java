@@ -2,10 +2,11 @@ package com.shahed.pets;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
 public class PetFollowHandler {
@@ -54,18 +55,11 @@ public class PetFollowHandler {
 
     private void spawnPet(Minecraft minecraft, PetType type) {
         Entity pet;
-        if (type.item != null) {
-            ItemEntity icon = new ItemEntity(
-                    minecraft.level,
-                    minecraft.player.getX() + 1.0,
-                    minecraft.player.getY() + 1.0,
-                    minecraft.player.getZ() + 1.0,
-                    new ItemStack(type.item)
-            );
-            icon.setNoGravity(true);
-            icon.setDeltaMovement(0.0, 0.0, 0.0);
-            icon.setPickUpDelay(32767);
-            pet = icon;
+        if (type.block != null) {
+            Display.ItemDisplay display = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, minecraft.level);
+            display.getSlot(0).set(new ItemStack(type.block.asItem()));
+            display.setNoGravity(true);
+            pet = display;
         } else {
             pet = type.entityType.create(minecraft.level, EntitySpawnReason.MOB_SUMMONED);
             if (pet == null) {
