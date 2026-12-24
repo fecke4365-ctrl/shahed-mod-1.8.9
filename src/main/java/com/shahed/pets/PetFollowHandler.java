@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class PetFollowHandler {
     private static final double SPEED = 0.25;
+    private static final double RIGHT_OFFSET = 1.5;
 
     private Entity currentPet;
     private PetType currentType;
@@ -31,21 +32,24 @@ public class PetFollowHandler {
             return;
         }
 
+        double yaw = minecraft.player.getYRot() * Math.PI / 180.0;
+        double targetX = minecraft.player.getX() - Math.cos(yaw) * RIGHT_OFFSET;
         double targetY = minecraft.player.getY() + (currentType.flying ? 1.0 : 0.0);
-        double dx = minecraft.player.getX() - currentPet.getX();
+        double targetZ = minecraft.player.getZ() - Math.sin(yaw) * RIGHT_OFFSET;
+        double dx = targetX - currentPet.getX();
         double dy = targetY - currentPet.getY();
-        double dz = minecraft.player.getZ() - currentPet.getZ();
+        double dz = targetZ - currentPet.getZ();
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
         if (distance > 16.0) {
-            currentPet.setPos(minecraft.player.getX() + 1.0, targetY, minecraft.player.getZ() + 1.0);
+            currentPet.setPos(targetX, targetY, targetZ);
             return;
         }
-        if (distance <= 1.5) {
+        if (distance <= 0.25) {
             return;
         }
 
-        double step = Math.min(SPEED, distance - 1.0);
+        double step = Math.min(SPEED, distance);
         currentPet.setPos(
                 currentPet.getX() + dx / distance * step,
                 currentPet.getY() + dy / distance * step,
@@ -54,6 +58,11 @@ public class PetFollowHandler {
     }
 
     private void spawnPet(Minecraft minecraft, PetType type) {
+        double yaw = minecraft.player.getYRot() * Math.PI / 180.0;
+        double spawnX = minecraft.player.getX() - Math.cos(yaw) * RIGHT_OFFSET;
+        double spawnY = minecraft.player.getY() + (type.flying ? 1.0 : 0.0);
+        double spawnZ = minecraft.player.getZ() - Math.sin(yaw) * RIGHT_OFFSET;
+
         Entity pet;
         if (type.block != null) {
             Display.ItemDisplay display = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, minecraft.level);
@@ -73,11 +82,7 @@ public class PetFollowHandler {
 
         pet.setInvulnerable(true);
         pet.setCustomName(Component.literal(type.displayName));
-        pet.setPos(
-                minecraft.player.getX() + 1.0,
-                minecraft.player.getY() + (type.flying ? 1.0 : 0.0),
-                minecraft.player.getZ() + 1.0
-        );
+        pet.setPos(spawnX, spawnY, spawnZ);
         minecraft.level.addEntity(pet);
         currentPet = pet;
         currentType = type;
