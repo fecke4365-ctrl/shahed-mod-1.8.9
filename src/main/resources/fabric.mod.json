@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "shahed-pets",
+  "version": "${version}",
+  "name": "Shahed Pets",
+  "description": "Configurable following pets for Minecraft 1.21.11.",
+  "authors": ["fecke4365-ctrl"],
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.shahed.pets.ShahedPetsClient"],
+    "modmenu": ["com.shahed.pets.ShahedPetsModMenu"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "modmenu": ">=17.0.1"
+  }
+}
