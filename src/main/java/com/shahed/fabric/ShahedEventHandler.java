@@ -1,10 +1,14 @@
 package com.shahed.fabric;
 
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -18,11 +22,16 @@ public class ShahedEventHandler {
     private final List<DroneTask> tasks = new ArrayList<DroneTask>();
     private final Random random = new Random();
 
-    public void spawnDrone(net.minecraft.client.multiplayer.ClientLevel world, BlockPos pos) {
-        if (!(world.getBlockState(pos).getBlock() instanceof BedBlock)) {
+    public void onBlockBreak(ClientLevel world, LocalPlayer player, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof BedBlock)) {
             return;
         }
 
+        spawnDrone(world, pos);
+        player.displayClientMessage(Component.literal("§eШахед летит к кровати"), false);
+    }
+
+    private void spawnDrone(ClientLevel world, BlockPos pos) {
         double targetX = pos.getX() + 0.5;
         double targetY = pos.getY() + 0.5;
         double targetZ = pos.getZ() + 0.5;
@@ -31,7 +40,7 @@ public class ShahedEventHandler {
         double spawnY = targetY + 6.0;
         double spawnZ = targetZ + Math.sin(angle) * 4.0;
 
-        ItemEntity icon = new ItemEntity(world, spawnX, spawnY, spawnZ, new ItemStack(ShahedFabricMod.SHAHED_ICON));
+        ItemEntity icon = new ItemEntity(world, spawnX, spawnY, spawnZ, new ItemStack(Items.PAPER));
         icon.setNoGravity(true);
         icon.setDeltaMovement(0.0, 0.0, 0.0);
         icon.setPickUpDelay(32767);
@@ -78,7 +87,7 @@ public class ShahedEventHandler {
     }
 
     private void explodeVisual(ItemEntity icon) {
-        net.minecraft.client.multiplayer.ClientLevel world = (net.minecraft.client.multiplayer.ClientLevel) icon.level();
+        ClientLevel world = (ClientLevel) icon.level();
         double x = icon.getX();
         double y = icon.getY();
         double z = icon.getZ();
