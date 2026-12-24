@@ -1,23 +1,24 @@
 package com.shahed.pets;
 
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.EntityType;
 
 import java.util.Locale;
 
 public enum PetType {
-    DOG("Собака", Items.WOLF_SPAWN_EGG),
-    CAT("Кошка", Items.CAT_SPAWN_EGG),
-    DRONE("Дрон", Items.FIREWORK_ROCKET),
-    SHAHED("Шахед", Items.PAPER),
-    HELICOPTER("Вертолёт", Items.MINECART);
+    DOG("Собака", EntityType.WOLF, false),
+    CAT("Кошка", EntityType.CAT, false),
+    DRONE("Дроны", EntityType.ALLAY, true),
+    SHAHED("Шахед", EntityType.PHANTOM, true),
+    HELICOPTER("Вертолёт", EntityType.ALLAY, true);
 
     public final String displayName;
-    public final Item item;
+    public final EntityType<? extends net.minecraft.world.entity.Entity> entityType;
+    public final boolean flying;
 
-    PetType(String displayName, Item item) {
+    PetType(String displayName, EntityType<? extends net.minecraft.world.entity.Entity> entityType, boolean flying) {
         this.displayName = displayName;
-        this.item = item;
+        this.entityType = entityType;
+        this.flying = flying;
     }
 
     public String id() {

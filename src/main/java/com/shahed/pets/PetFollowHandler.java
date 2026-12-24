@@ -2,13 +2,14 @@ package com.shahed.pets;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
 
 public class PetFollowHandler {
     private static final double SPEED = 0.25;
 
-    private ItemEntity currentPet;
+    private Entity currentPet;
     private PetType currentType;
 
     public void onClientTick(Minecraft minecraft) {
@@ -27,13 +28,14 @@ public class PetFollowHandler {
             return;
         }
 
+        double targetY = minecraft.player.getY() + (currentType.flying ? 1.0 : 0.0);
         double dx = minecraft.player.getX() - currentPet.getX();
-        double dy = minecraft.player.getY() + 0.5 - currentPet.getY();
+        double dy = targetY - currentPet.getY();
         double dz = minecraft.player.getZ() - currentPet.getZ();
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
         if (distance > 16.0) {
-            currentPet.setPos(minecraft.player.getX() + 1.0, minecraft.player.getY() + 1.0, minecraft.player.getZ() + 1.0);
+            currentPet.setPos(minecraft.player.getX() + 1.0, targetY, minecraft.player.getZ() + 1.0);
             return;
         }
         if (distance <= 1.5) {
@@ -49,17 +51,21 @@ public class PetFollowHandler {
     }
 
     private void spawnPet(Minecraft minecraft, PetType type) {
-        ItemEntity pet = new ItemEntity(
-                minecraft.level,
-                minecraft.player.getX() + 1.0,
-                minecraft.player.getY() + 1.0,
-                minecraft.player.getZ() + 1.0,
-                new ItemStack(type.item)
-        );
-        pet.setNoGravity(true);
-        pet.setDeltaMovement(0.0, 0.0, 0.0);
-        pet.setPickUpDelay(32767);
+        Entity pet = type.entityType.create(minecraft.level, EntitySpawnReason.MOB_SUMMONED);
+        if (pet == null) {
+            return;
+        }
+        if (pet instanceof Mob mob) {
+            mob.setNoAi(true);
+        }
+        pet.setNoGravity(type.flying);
+        pet.setInvulnerable(true);
         pet.setCustomName(Component.literal(type.displayName));
+        pet.setPos(
+                minecraft.player.getX() + 1.0,
+                minecraft.player.getY() + (type.flying ? 1.0 : 0.0),
+                minecraft.player.getZ() + 1.0
+        );
         minecraft.level.addEntity(pet);
         currentPet = pet;
         currentType = type;
