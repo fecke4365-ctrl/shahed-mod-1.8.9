@@ -6,6 +6,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -33,6 +34,7 @@ public class ShahedEventHandler {
         EntityPlayer player = event.getPlayer();
         spawnDrone(event.world, event.pos.getX() + 0.5, event.pos.getY() + 0.5, event.pos.getZ() + 0.5, null);
         spawnDrone(event.world, player.posX, player.posY + 1.0, player.posZ, player);
+        player.addChatMessage(new ChatComponentText("§cШахед атакует!"));
     }
 
     @SubscribeEvent
