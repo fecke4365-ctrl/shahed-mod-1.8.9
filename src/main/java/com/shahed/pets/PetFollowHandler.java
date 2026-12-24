@@ -5,6 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 
 public class PetFollowHandler {
     private static final double SPEED = 0.25;
@@ -51,14 +53,30 @@ public class PetFollowHandler {
     }
 
     private void spawnPet(Minecraft minecraft, PetType type) {
-        Entity pet = type.entityType.create(minecraft.level, EntitySpawnReason.MOB_SUMMONED);
-        if (pet == null) {
-            return;
+        Entity pet;
+        if (type.item != null) {
+            ItemEntity icon = new ItemEntity(
+                    minecraft.level,
+                    minecraft.player.getX() + 1.0,
+                    minecraft.player.getY() + 1.0,
+                    minecraft.player.getZ() + 1.0,
+                    new ItemStack(type.item)
+            );
+            icon.setNoGravity(true);
+            icon.setDeltaMovement(0.0, 0.0, 0.0);
+            icon.setPickUpDelay(32767);
+            pet = icon;
+        } else {
+            pet = type.entityType.create(minecraft.level, EntitySpawnReason.MOB_SUMMONED);
+            if (pet == null) {
+                return;
+            }
+            if (pet instanceof Mob mob) {
+                mob.setNoAi(true);
+            }
+            pet.setNoGravity(false);
         }
-        if (pet instanceof Mob mob) {
-            mob.setNoAi(true);
-        }
-        pet.setNoGravity(type.flying);
+
         pet.setInvulnerable(true);
         pet.setCustomName(Component.literal(type.displayName));
         pet.setPos(
