@@ -2,16 +2,9 @@ package com.shahed.fabric;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -19,102 +12,111 @@ import java.util.List;
 import java.util.Random;
 
 public class ShahedEventHandler {
-    private static final double SPEED = 0.55;
-    private static final float EXPLOSION_POWER = 2.0F;
-    private static final int MAX_AGE = 100;
+    private static final double SPEED = 0.12;
+    private static final int MAX_AGE = 600;
 
     private final List<DroneTask> tasks = new ArrayList<DroneTask>();
     private final Random random = new Random();
 
-    public void onBlockBreak(Level world, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
-        if (!(world instanceof ServerLevel serverLevel) || !(state.getBlock() instanceof BedBlock)) {
+    public void spawnDrone(net.minecraft.client.multiplayer.ClientLevel world, BlockPos pos) {
+        if (!(world.getBlockState(pos).getBlock() instanceof BedBlock)) {
             return;
         }
 
-        spawnDrone(serverLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, null);
-        spawnDrone(serverLevel, player.getX(), player.getY() + 1.0, player.getZ(), player);
-        player.displayClientMessage(Component.literal("§cШахед атакует!"), false);
+        double targetX = pos.getX() + 0.5;
+        double targetY = pos.getY() + 0.5;
+        double targetZ = pos.getZ() + 0.5;
+        double angle = random.nextDouble() * Math.PI * 2.0;
+        double spawnX = targetX + Math.cos(angle) * 4.0;
+        double spawnY = targetY + 6.0;
+        double spawnZ = targetZ + Math.sin(angle) * 4.0;
+
+        ItemEntity icon = new ItemEntity(world, spawnX, spawnY, spawnZ, new ItemStack(ShahedFabricMod.SHAHED_ICON));
+        icon.setNoGravity(true);
+        icon.setDeltaMovement(0.0, 0.0, 0.0);
+        icon.setPickUpDelay(32767);
+        icon.setCustomName(Component.literal("Шахед"));
+        tasks.add(new DroneTask(icon, targetX, targetY, targetZ));
+        world.addEntity(icon);
     }
 
-    public void onServerTick() {
+    public void onClientTick(net.minecraft.client.Minecraft minecraft) {
+        if (minecraft.level == null) {
+            tasks.clear();
+            return;
+        }
+
         Iterator<DroneTask> iterator = tasks.iterator();
         while (iterator.hasNext()) {
             DroneTask task = iterator.next();
             task.age++;
 
-            FireworkRocketEntity rocket = task.rocket;
-            if (rocket.level().isClientSide()) {
-                iterator.remove();
-                continue;
-            }
-            if (rocket.isRemoved()) {
-                explode(rocket);
+            ItemEntity icon = task.icon;
+            if (icon.isRemoved()) {
                 iterator.remove();
                 continue;
             }
 
-            double targetX = task.targetX;
-            double targetY = task.targetY;
-            double targetZ = task.targetZ;
-
-            if (task.targetPlayer != null) {
-                Player player = task.targetPlayer;
-                if (player.isRemoved() || !player.isAlive() || player.level() != rocket.level()) {
-                    rocket.discard();
-                    iterator.remove();
-                    continue;
-                }
-                targetX = player.getX();
-                targetY = player.getY() + 1.0;
-                targetZ = player.getZ();
-            }
-
-            double dx = targetX - rocket.getX();
-            double dy = targetY - rocket.getY();
-            double dz = targetZ - rocket.getZ();
+            double dx = task.targetX - icon.getX();
+            double dy = task.targetY - icon.getY();
+            double dz = task.targetZ - icon.getZ();
             double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-            if (distance <= 1.25 || task.age >= MAX_AGE) {
-                explode(rocket);
+            if (distance <= 0.5 || task.age >= MAX_AGE) {
+                explodeVisual(icon);
                 iterator.remove();
                 continue;
             }
 
-            rocket.setDeltaMovement(new Vec3(dx / distance * SPEED, dy / distance * SPEED, dz / distance * SPEED));
+            double step = Math.min(SPEED, distance);
+            icon.setPos(
+                    icon.getX() + dx / distance * step,
+                    icon.getY() + dy / distance * step,
+                    icon.getZ() + dz / distance * step
+            );
         }
     }
 
-    private void spawnDrone(ServerLevel world, double targetX, double targetY, double targetZ, Player targetPlayer) {
-        double angle = random.nextDouble() * Math.PI * 2.0;
-        double spawnX = targetX + Math.cos(angle) * 8.0;
-        double spawnY = targetY + 6.0;
-        double spawnZ = targetZ + Math.sin(angle) * 8.0;
+    private void explodeVisual(ItemEntity icon) {
+        net.minecraft.client.multiplayer.ClientLevel world = (net.minecraft.client.multiplayer.ClientLevel) icon.level();
+        double x = icon.getX();
+        double y = icon.getY();
+        double z = icon.getZ();
 
-        FireworkRocketEntity rocket = new FireworkRocketEntity(world, spawnX, spawnY, spawnZ, new ItemStack(Items.FIREWORK_ROCKET));
-        rocket.setCustomName(Component.literal("Шахед"));
-        tasks.add(new DroneTask(rocket, targetPlayer, targetX, targetY, targetZ));
-        world.addFreshEntity(rocket);
-    }
-
-    private static void explode(FireworkRocketEntity rocket) {
-        Level world = rocket.level();
-        if (!world.isClientSide()) {
-            world.explode(rocket, rocket.getX(), rocket.getY(), rocket.getZ(), EXPLOSION_POWER, Level.ExplosionInteraction.NONE);
+        world.addParticle(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, x, y, z, 0.0, 0.0, 0.0);
+        for (int i = 0; i < 8; i++) {
+            world.addParticle(
+                    net.minecraft.core.particles.ParticleTypes.EXPLOSION,
+                    x + (random.nextDouble() - 0.5),
+                    y + random.nextDouble(),
+                    z + (random.nextDouble() - 0.5),
+                    0.0,
+                    0.0,
+                    0.0
+            );
         }
-        rocket.discard();
+        world.playLocalSound(
+                x,
+                y,
+                z,
+                net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
+                net.minecraft.sounds.SoundSource.BLOCKS,
+                1.0F,
+                1.0F,
+                false
+        );
+        icon.discard();
     }
 
     private static class DroneTask {
-        private final FireworkRocketEntity rocket;
-        private final Player targetPlayer;
+        private final ItemEntity icon;
         private final double targetX;
         private final double targetY;
         private final double targetZ;
         private int age;
 
-        private DroneTask(FireworkRocketEntity rocket, Player targetPlayer, double targetX, double targetY, double targetZ) {
-            this.rocket = rocket;
-            this.targetPlayer = targetPlayer;
+        private DroneTask(ItemEntity icon, double targetX, double targetY, double targetZ) {
+            this.icon = icon;
             this.targetX = targetX;
             this.targetY = targetY;
             this.targetZ = targetZ;

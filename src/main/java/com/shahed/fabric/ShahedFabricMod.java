@@ -1,17 +1,21 @@
 package com.shahed.fabric;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 
 public class ShahedFabricMod implements ModInitializer {
     public static final String MOD_ID = "shahed";
-
-    private final ShahedEventHandler eventHandler = new ShahedEventHandler();
+    public static Item SHAHED_ICON;
 
     @Override
     public void onInitialize() {
-        PlayerBlockBreakEvents.AFTER.register(eventHandler::onBlockBreak);
-        ServerTickEvents.END_SERVER_TICK.register(server -> eventHandler.onServerTick());
+        SHAHED_ICON = Registry.register(
+                BuiltInRegistries.ITEM,
+                Identifier.fromNamespaceAndPath(MOD_ID, "shahed_icon"),
+                new Item(new Item.Properties())
+        );
     }
 }

@@ -3,13 +3,15 @@
   "id": "shahed",
   "version": "${version}",
   "name": "Shahed BedWars Fabric",
-  "description": "Server-side Shahed drone attacks for Minecraft 1.21.11.",
+  "description": "Client-side visual Shahed effect for Minecraft 1.21.11.",
   "authors": ["fecke4365-ctrl"],
   "license": "CC0-1.0",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
-    "main": ["com.shahed.fabric.ShahedFabricMod"]
+    "main": ["com.shahed.fabric.ShahedFabricMod"],
+    "client": ["com.shahed.fabric.ShahedFabricClient"]
   },
+  "mixins": ["shahed.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~1.21.11",
