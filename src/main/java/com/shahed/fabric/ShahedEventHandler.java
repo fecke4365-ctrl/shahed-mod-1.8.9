@@ -33,6 +33,7 @@ public class ShahedEventHandler {
 
         spawnDrone(serverLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, null);
         spawnDrone(serverLevel, player.getX(), player.getY() + 1.0, player.getZ(), player);
+        player.displayClientMessage(Component.literal("§cШахед атакует!"), false);
     }
 
     public void onServerTick() {
